@@ -49,7 +49,7 @@ if IN_ACTIONS:
 else:
     HOLDERS_OUTPUT = None
 
-GITHUB_REPO_OWNER = "chilperbf24"
+GITHUB_REPO_OWNER = "fromwo"
 GITHUB_REPO = "leaf-holder-data"
 GITHUB_PATH = "holders.json"
 
@@ -238,7 +238,15 @@ def atoms(v):
 
 
 def main():
-    items = fetch_history()
+    try:
+        items = fetch_history()
+    except Exception as e:
+        # Upstream indexer down/maintenance (crc20.org returned 503 from
+        # 2026-12-02): keep the last good snapshot, exit cleanly so the
+        # scheduled workflow does not fail every 15 minutes. It resumes
+        # automatically once the API is back.
+        print(f"Upstream fetch failed ({e}); keeping previous snapshot, skipping this run.")
+        return
     print(f"Fetched {len(items)} history items from crc20.org")
 
     # Normalize to internal records
